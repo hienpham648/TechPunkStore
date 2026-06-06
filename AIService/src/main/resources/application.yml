@@ -1,0 +1,13 @@
+server:
+  port: 8085
+  address: 0.0.0.0
+
+spring:
+  application:
+    name: ai-service
+
+techpunk:
+  ai:
+    chat-url: ${TECHPUNK_AI_CHAT_URL:https://api.openai.com/v1/chat/completions}
+    api-key: ${TECHPUNK_AI_API_KEY:${OPENAI_API_KEY:}}
+    model: ${TECHPUNK_AI_MODEL:gpt-4o-mini}

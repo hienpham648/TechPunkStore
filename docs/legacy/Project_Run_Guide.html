@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechPunkStore - Bảng Điều Khiển Khởi Chạy Hệ Thống</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #131722;
+            --accent-blue: #00f2fe;
+            --accent-purple: #4facfe;
+            --accent-green: #39ff14;
+            --accent-red: #ff3366;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-glow: rgba(0, 242, 254, 0.15);
+            --card-glass: rgba(19, 23, 34, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(79, 172, 254, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 254, 0.05) 0%, transparent 40%);
+            padding: 3rem 5%;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .logo-glow {
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 50%;
+            box-shadow: 0 0 25px var(--accent-blue);
+            margin: 0 auto 1.5rem auto;
+            animation: pulse 2s infinite;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(45deg, #ffffff, #a5d6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-glass);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 242, 254, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(95deg, var(--accent-blue), var(--accent-purple));
+        }
+
+        .card.infrastructure::before {
+            background: linear-gradient(95deg, var(--accent-green), var(--accent-blue));
+        }
+
+        .card.frontend::before {
+            background: linear-gradient(95deg, var(--accent-purple), var(--accent-red));
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Checkpoint Tracker Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .checkpoint-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .checkpoint-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkpoint-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .checkpoint-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--text-secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .checkpoint-item.checked .checkpoint-checkbox {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.4);
+        }
+
+        .checkpoint-checkbox::after {
+            content: '✓';
+            color: #000;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        .checkpoint-item.checked .checkpoint-checkbox::after {
+            display: block;
+        }
+
+        .checkpoint-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .checkpoint-item.checked .checkpoint-label {
+            color: var(--text-primary);
+            text-decoration: line-through rgba(255,255,255,0.3);
+        }
+
+        /* Service Status Table */
+        .status-table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+            color: var(--accent-blue);
+            font-weight: 600;
+            padding: 12px;
+        }
+
+        td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+        }
+
+        .status-badge.active .status-dot {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse-green 1.5s infinite;
+        }
+
+        .status-badge.active {
+            color: var(--accent-green);
+        }
+
+        .status-badge.stopped {
+            color: var(--accent-red);
+        }
+
+        .link-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .link-btn:hover {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+
+        /* Copyable Terminals */
+        .terminal {
+            background: #0d1117;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.9rem;
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .terminal code {
+            font-family: inherit;
+            color: inherit;
+            word-break: break-all;
+            padding-right: 20px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-blue);
+            color: #000;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            font-weight: 600;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px var(--accent-blue); }
+            50% { transform: scale(1.1); box-shadow: 0 0 25px var(--accent-purple); }
+            100% { transform: scale(1); box-shadow: 0 0 15px var(--accent-blue); }
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 5px rgba(57, 255, 20, 0.4); }
+            50% { box-shadow: 0 0 15px rgba(57, 255, 20, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(57, 255, 20, 0.4); }
+        }
+
+        .step-num {
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+        }
+
+        .step-block {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <div class="logo-glow"></div>
+            <h1>BẢNG ĐIỀU KHIỂN KHỞI CHẠY</h1>
+            <p>Điều khiển, sao chép lệnh khởi chạy và quản lý trọn bộ hệ thống TechPunkStore Microservices</p>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <!-- MAIN CONTROL ZONE -->
+            <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+                
+                <!-- SECTION 1: INFRASTRUCTURE -->
+                <div class="card infrastructure">
+                    <h2>⚙️ Bước 1: Khởi Động Cơ Sở Hạ Tầng (Docker)</h2>
+                    <p class="card-desc">Chạy các lệnh Docker dưới đây trong Terminal để kích hoạt các dịch vụ đệm và hàng đợi tin nhắn trước khi bật Backend.</p>
+                    
+                    <div class="step-block">
+                        <div class="step-header">
+                            <span class="step-num">1</span>
+                            <span style="font-weight: 600;">Khởi động RabbitMQ Broker (Topic Exchange)</span>
+                        </div>
+                        <div class="terminal">
+                            <code>docker run -d --name rabbitmq-sportshop -p 5672:5672 -p 15672:15672 rabbitmq:3-management</code>
+                            <button class="copy-btn" onclick="copyCommand(this)">Sao chép</button>
+                        </div>
+                    </div>
+
+                    <div class="step-block">
+                        <div class="step-header">
+                            <span class="step-num">2</span>
+                            <span style="font-weight: 600;">Khởi động Redis Cache (RAM Cache)</span>
+                        </div>
+                        <div class="terminal">
+                            <code>docker run -d --name redis-sportshop -p 6379:6379 redis:alpine</code>
+                            <button class="copy-btn" onclick="copyCommand(this)">Sao chép</button>
+                        </div>
+                    </div>
+
+                    <div class="step-block" style="margin-bottom: 0;">
+                        <div class="step-header">
+                            <span class="step-num">3</span>
+                            <span style="font-weight: 600;">Lệnh dọn sạch Cache Redis cũ (Khi cần làm sạch dữ liệu)</span>
+                        </div>
+                        <div class="terminal">
+                            <code>docker exec -it redis-sportshop redis-cli flushall</code>
+                            <button class="copy-btn" onclick="copyCommand(this)">Sao chép</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: BACKEND -->
+                <div class="card">
+                    <h2>☕ Bước 2: Biên Dịch & Chạy Backend Microservices</h2>
+                    <p class="card-desc"><b>Khuyến nghị:</b> Bạn nên mở dự án bằng <b>IntelliJ IDEA</b>, Rebuild dự án bằng <code>Ctrl + F9</code>, sau đó click nút <b>Run</b> cho từng Service theo thứ tự từ 1 đến 6. Nếu chạy bằng Terminal, di chuyển vào từng thư mục và chạy lệnh:</p>
+                    
+                    <div class="terminal">
+                        <code>mvn spring-boot:run</code>
+                        <button class="copy-btn" onclick="copyCommand(this)">Sao chép lệnh chạy chung</button>
+                    </div>
+
+                    <div class="status-table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tên Dịch Vụ</th>
+                                    <th>Cổng Port</th>
+                                    <th>Trạng Thái</th>
+                                    <th>Hành Động / Đường dẫn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">1. AuthService</td>
+                                    <td><code>8081</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem;">Xác thực & Bảo mật</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">2. ProductService</td>
+                                    <td><code>8082</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem;">Sản phẩm & Cache</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">3. OrderService</td>
+                                    <td><code>8083</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem;">Đơn hàng & Giỏ hàng</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">4. PaymentService</td>
+                                    <td><code>8084</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem;">Thanh toán</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">5. AIService</td>
+                                    <td><code>8085</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem;">Trợ lý AI Gemini</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">6. ChatService</td>
+                                    <td><code>8086</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem; color: var(--accent-purple);">Microservice Chat (In-Memory)</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; color: #fff;">7. GatewayService</td>
+                                    <td><code>8080</code></td>
+                                    <td><span class="status-badge active"><span class="status-dot"></span>Online</span></td>
+                                    <td><span style="font-size: 0.85rem; color: var(--accent-blue);">Bật cuối cùng!</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: FRONTEND -->
+                <div class="card frontend">
+                    <h2>⚛️ Bước 3: Khởi Chạy React Frontend</h2>
+                    <p class="card-desc">Mở Terminal mới, di chuyển vào thư mục `techpunk-store` để chạy giao diện cửa hàng.</p>
+                    
+                    <div class="step-block">
+                        <div class="step-header">
+                            <span class="step-num">1</span>
+                            <span style="font-weight: 600;">Di chuyển vào thư mục React</span>
+                        </div>
+                        <div class="terminal">
+                            <code>cd techpunk-store</code>
+                            <button class="copy-btn" onclick="copyCommand(this)">Sao chép</button>
+                        </div>
+                    </div>
+
+                    <div class="step-block" style="margin-bottom: 0;">
+                        <div class="step-header">
+                            <span class="step-num">2</span>
+                            <span style="font-weight: 600;">Khởi chạy Frontend Dev Server</span>
+                        </div>
+                        <div class="terminal">
+                            <code>npm run dev</code>
+                            <button class="copy-btn" onclick="copyCommand(this)">Sao chép</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR: CHECKPOINTS & QUICK LINKS -->
+            <div class="sidebar">
+                
+                <!-- CHECKPOINTS -->
+                <div class="card" style="padding: 2rem;">
+                    <h2 style="font-size: 1.4rem;">🏁 Tiến độ Khởi Chạy</h2>
+                    <p class="card-desc">Bấm tick vào các ô dưới đây để kiểm tra trình tự bật các thành phần hệ thống:</p>
+                    
+                    <div class="checkpoint-list">
+                        <div class="checkpoint-item" onclick="toggleCheckpoint(this)">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">MySQL Server đã chạy (3306)</span>
+                        </div>
+                        <div class="checkpoint-item" onclick="toggleCheckpoint(this)">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Docker Redis đã bật (6379)</span>
+                        </div>
+                        <div class="checkpoint-item" onclick="toggleCheckpoint(this)">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Docker RabbitMQ đã bật (5672)</span>
+                        </div>
+                        <div class="checkpoint-item" onclick="toggleCheckpoint(this)">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Các dịch vụ Backend 1-5 đã chạy</span>
+                        </div>
+                        <div class="checkpoint-item" onclick="toggleCheckpoint(this)">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">GatewayService đã chạy (8080)</span>
+                        </div>
+                        <div class="checkpoint-item" onclick="toggleCheckpoint(this)">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">React Frontend đã bật (5173)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUICK ACCESS LINKS -->
+                <div class="card" style="padding: 2rem; border-color: rgba(79, 172, 254, 0.2);">
+                    <h2 style="font-size: 1.4rem; color: var(--accent-blue);">🔗 Các Cổng Liên Kết Nhanh</h2>
+                    <p class="card-desc">Bấm trực tiếp vào các liên kết bên dưới để truy cập nhanh các dịch vụ đang chạy:</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 1rem;">
+                        <a href="http://localhost:5173" target="_blank" class="link-btn" style="text-align: center; padding: 10px;">
+                            ⚛️ Giao Diện Mua Sắm (React) - Port 5173
+                        </a>
+                        <a href="http://localhost:15672" target="_blank" class="link-btn" style="text-align: center; padding: 10px; border-color: #ff9800; color: #ff9800;">
+                            🐰 RabbitMQ Management - Port 15672
+                        </a>
+                        <a href="file:///z:/TechPunkStore/System_Architecture_Walkthrough.html" target="_blank" class="link-btn" style="text-align: center; padding: 10px; border-color: var(--accent-green); color: var(--accent-green);">
+                            📖 Xem Báo Cáo & Sơ Đồ Hệ Thống
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Đã sao chép lệnh thành công!</div>
+
+    <script>
+        function copyCommand(btn) {
+            const codeText = btn.previousElementSibling.innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error("Lỗi khi copy: ", err);
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2500);
+        }
+
+        function toggleCheckpoint(item) {
+            item.classList.toggle("checked");
+        }
+    </script>
+</body>
+</html>
